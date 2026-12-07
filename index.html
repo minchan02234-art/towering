@@ -100,9 +100,9 @@ button:disabled,select:disabled{opacity:.45;cursor:not-allowed}
   </div>
   <aside class="hud">
     <div class="mid"><div id="turn">흑 차례</div><div class="bar"><i id="bar"></i></div><div id="meta">불러오는 중</div></div>
-    <div class="side" id="sB"><div class="sh"><span class="chip b"></span><b>흑 <em id="nB"></em></b><strong id="pB">0</strong></div><dl><dt>1점 탑 (2~4층)</dt><dd id="oB">0</dd><dt>2점 탑 (5층 이상)</dt><dd id="tB">0</dd><dt>가장 높은 탑</dt><dd id="hB">-</dd><dt>움직일 수 있는 돌</dt><dd id="mB">0</dd></dl></div>
+    <div class="side" id="sB"><div class="sh"><span class="chip b"></span><b>흑 <em id="nB"></em></b><strong id="pB">0</strong></div><dl><dt>1점 탑 (2~4층)</dt><dd id="oB">0</dd><dt>2점 탑 (5층 이상)</dt><dd id="tB">0</dd><dt>맨 위 3연속 보너스</dt><dd id="bB">+0점</dd><dt>가장 높은 탑</dt><dd id="hB">-</dd><dt>움직일 수 있는 돌·탑</dt><dd id="mB">0</dd></dl></div>
     <div class="vs"><div class="vsbar"><i id="vsB"></i><i id="vsW"></i></div><p id="lead">0 : 0 동점</p></div>
-    <div class="side" id="sW"><div class="sh"><span class="chip w"></span><b>백 <em id="nW"></em></b><strong id="pW">0</strong></div><dl><dt>1점 탑 (2~4층)</dt><dd id="oW">0</dd><dt>2점 탑 (5층 이상)</dt><dd id="tW">0</dd><dt>가장 높은 탑</dt><dd id="hW">-</dd><dt>움직일 수 있는 돌</dt><dd id="mW">0</dd></dl></div>
+    <div class="side" id="sW"><div class="sh"><span class="chip w"></span><b>백 <em id="nW"></em></b><strong id="pW">0</strong></div><dl><dt>1점 탑 (2~4층)</dt><dd id="oW">0</dd><dt>2점 탑 (5층 이상)</dt><dd id="tW">0</dd><dt>맨 위 3연속 보너스</dt><dd id="bW">+0점</dd><dt>가장 높은 탑</dt><dd id="hW">-</dd><dt>움직일 수 있는 돌·탑</dt><dd id="mW">0</dd></dl></div>
   </aside>
 </div>
   <div class="ctl">
@@ -112,7 +112,7 @@ button:disabled,select:disabled{opacity:.45;cursor:not-allowed}
     <button class="pri" id="new">새 게임</button>
     <label>한 수 제한 <select id="limit"><option value="0">없음</option><option value="5">5초</option><option value="10">10초</option><option value="30">30초</option><option value="60">1분</option><option value="180" selected>3분</option></select></label>
     <label>선공 <select id="first"><option value="B">흑</option><option value="W">백</option></select></label>
-    <label><input type="checkbox" id="hint" checked> 움직일 수 있는 돌 표시</label>
+    <label><input type="checkbox" id="hint" checked> 움직일 수 있는 돌·탑 표시</label>
     <label><input type="checkbox" id="labels" checked> 타워 높이 표시</label>
     <label><input type="checkbox" id="flip"> 차례마다 판 돌리기</label>
   </div>
@@ -121,20 +121,21 @@ button:disabled,select:disabled{opacity:.45;cursor:not-allowed}
       <h3>규칙</h3>
       <ul>
         <li>10줄×10줄 판을 반으로 나눠 흑·백 50개씩 꽉 채우고 시작합니다.</li>
-        <li>내 차례에 낱돌 하나를 앞이나 앞 대각선으로 한 칸 옮깁니다. 뒤와 옆으로는 못 갑니다.</li>
-        <li>빈칸으로도, 돌이 있는 칸으로도 옮길 수 있고, 돌 위로 옮기면 쌓입니다.</li>
-        <li>2개 이상 쌓인 곳은 타워입니다. 타워는 움직일 수 없고 꼭대기 돌 색이 주인입니다.</li>
-        <li>패스는 없습니다. 내 차례에 움직일 돌이 없으면 경기가 끝납니다.</li>
-        <li>타워 1개당 1점, 5층 이상 타워는 2점입니다.</li>
+        <li>내 차례에 낱돌 하나 또는 내 2층 탑 하나를 앞이나 앞 대각선으로 한 칸 옮깁니다. 뒤와 옆으로는 못 갑니다.</li>
+        <li>빈칸, 돌 위, 탑 위 어디로든 갈 수 있고, 올라가면 그대로 쌓입니다. 한 칸에는 10알까지만 쌓입니다.</li>
+        <li>2알 이상 쌓인 곳은 탑이고, 꼭대기 돌 색이 주인입니다. 2층 탑은 주인이 통째로 옮길 수 있습니다.</li>
+        <li>3층부터는 성이 되어 움직일 수 없습니다. 위에 덮는 것은 10알까지 가능합니다.</li>
+        <li>패스는 없습니다. 내 차례에 움직일 것이 없으면 경기가 끝납니다.</li>
+        <li>점수: 2~4층 탑 1점, 5층 이상 탑 2점, 맨 위 3알이 모두 내 색이면 +1점.</li>
       </ul>
       <p style="color:var(--mute);font-size:14px;margin:10px 0 0">대전 방식: 같은 화면 2인, CPU와 대전(쉬움·보통), 친구와 대전(방을 만든 사람에게 6자리 코드가 뜨고, 친구가 그 코드를 넣으면 입장)을 고를 수 있습니다. 친구와 대전은 방장이 흑(선공)이고, 세 번째로 들어온 사람은 관전합니다.</p>
-      <p style="color:var(--mute);font-size:14px;margin:10px 0 0">조작: 내 돌을 누르면 갈 수 있는 곳에 반투명한 파란 빛이 뜹니다. 파란 빛을 누르면 그쪽으로 이동합니다. 같은 돌을 다시 누르거나 Esc로 선택을 취소하고, Z로 되돌립니다.</p>
+      <p style="color:var(--mute);font-size:14px;margin:10px 0 0">조작: 내 돌이나 2층 탑을 누르면 갈 수 있는 곳에 반투명한 파란 빛이 뜹니다. 파란 빛을 누르면 그쪽으로 이동합니다. 같은 곳을 다시 누르거나 Esc로 선택을 취소하고, Z로 되돌립니다.</p>
     </section>
     <section>
       <h3>임시로 정한 부분<span class="tag">가안</span></h3>
       <ul>
         <li>한 수 제한 3분, 넘기면 둘 수 있는 수 중 하나를 무작위로 둡니다.</li>
-        <li>차례를 넘기는 일은 없습니다. 차례가 된 쪽에 움직일 돌이 없으면 그 즉시 경기가 끝납니다.</li>
+        <li>차례를 넘기는 일은 없습니다. 차례가 된 쪽에 움직일 것이 없으면 그 즉시 경기가 끝납니다.</li>
         <li>동점이면 가장 높은 타워를 가진 쪽이 이기고, 그것도 같으면 무승부입니다.</li>
         <li>선공은 흑입니다. 돌은 바둑처럼 선이 만나는 점 위에 놓입니다.</li>
         <li>되돌리기·일시정지·시점 돌리기는 테스트용 기능이고, 친구와 대전에서는 되돌리기와 일시정지가 꺼집니다.</li>
@@ -156,8 +157,14 @@ let camAngle=0,camTarget=0;
 const rc=i=>[Math.floor(i/N),i%N];
 const fmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function newBoard(){const b=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)b.push([r<HALF?'B':'W']);return b}
-function legal(b,color){const out=[];for(let i=0;i<N*N;i++){const s=b[i];if(s.length!==1||s[0]!==color)continue;const [r,c]=rc(i),r2=r+DIR[color];if(r2<0||r2>=N)continue;for(let dc=-1;dc<=1;dc++){const c2=c+dc;if(c2>=0&&c2<N)out.push({from:i,to:r2*N+c2})}}return out}
-function score(b,color){let p=0,t=0,top=0;for(const s of b){if(s.length>=2&&s[s.length-1]===color){t++;p+=s.length>=5?2:1;top=Math.max(top,s.length)}}return{p,t,top}}
+const MAXH=10,MOVEH=2;
+// 낱돌과 2층 탑만 움직인다. 꼭대기 색이 주인이고, 합쳐서 10알까지만 쌓인다.
+function legal(b,color){const out=[];for(let i=0;i<N*N;i++){const s=b[i],n=s.length;if(!n||n>MOVEH||s[n-1]!==color)continue;const [r,c]=rc(i),r2=r+DIR[color];if(r2<0||r2>=N)continue;for(let dc=-1;dc<=1;dc++){const c2=c+dc;if(c2<0||c2>=N)continue;const t=r2*N+c2;if(b[t].length+n<=MAXH)out.push({from:i,to:t})}}return out}
+function mvDo(b,m){const s=b[m.from],d=b[m.to],k=s.length;for(let j=0;j<k;j++)d.push(s[j]);s.length=0;return k}
+function mvUn(b,m,k){const d=b[m.to];b[m.from]=d.splice(d.length-k,k)}
+function bonus3(s){const n=s.length;return n>=3&&s[n-2]===s[n-1]&&s[n-3]===s[n-1]}
+function towerPts(s){return (s.length>=5?2:1)+(bonus3(s)?1:0)}
+function score(b,color){let p=0,t=0,top=0;for(const s of b){if(s.length>=2&&s[s.length-1]===color){t++;p+=towerPts(s);top=Math.max(top,s.length)}}return{p,t,top}}
 
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('show'),2400)}
 
@@ -206,22 +213,22 @@ const glowMat=new THREE.MeshBasicMaterial({color:0x4f9bff,map:glowTex,transparen
 const hintMat=new THREE.MeshBasicMaterial({color:0xffe2a8,transparent:true,opacity:.75,depthWrite:false});
 const lastMat=new THREE.MeshBasicMaterial({color:0xf2b632,transparent:true,opacity:.9,depthWrite:false});
 const labelCache={};
-function labelMat(h,o){const k=h+o;if(labelCache[k])return labelCache[k];const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.beginPath();x.arc(64,64,50,0,Math.PI*2);x.fillStyle=o==='B'?'#18191d':'#f6f3ea';x.fill();x.lineWidth=h>=5?13:6;x.strokeStyle=h>=5?'#f2b632':'#e0472b';x.stroke();x.fillStyle=o==='B'?'#fff':'#18191d';x.font='bold 62px "Noto Sans KR",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(h),64,68);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return labelCache[k]=new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true})}
+function labelMat(h,o,bn){const k=h+o+(bn?'+':'');if(labelCache[k])return labelCache[k];const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.beginPath();x.arc(64,64,50,0,Math.PI*2);x.fillStyle=o==='B'?'#18191d':'#f6f3ea';x.fill();x.lineWidth=h>=5?13:6;x.strokeStyle=h>=5?'#f2b632':'#e0472b';x.stroke();x.fillStyle=o==='B'?'#fff':'#18191d';x.font='bold 62px "Noto Sans KR",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(h),64,68);if(bn){x.beginPath();x.arc(100,28,26,0,Math.PI*2);x.fillStyle='#f2b632';x.fill();x.fillStyle='#18191d';x.font='bold 30px sans-serif';x.fillText('+1',100,30)}const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return labelCache[k]=new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true})}
 
 const G=new THREE.Group(),L=new THREE.Group();scene.add(G,L);
-let tops=[];
+let cellM=[];
 const wx=i=>{const [r,c]=rc(i);return[c-4.5,4.5-r]};
 function clear(gp){while(gp.children.length)gp.remove(gp.children[0])}
 function add(geo,m,i,y,grp){const [x,z]=wx(i);const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.userData.i=i;(grp||G).add(o);return o}
 function rebuild(){
-  clear(G);clear(L);tops=[];
+  clear(G);clear(L);cellM=[];
   const mv=(over||paused)?[]:legal(board,turn),movable=new Set(mv.map(m=>m.from));
   const dests=sel==null?[]:mv.filter(m=>m.from===sel).map(m=>m.to);
   for(let i=0;i<N*N;i++){
     const s=board[i],[x,z]=wx(i);
-    s.forEach((col,k)=>{const m=new THREE.Mesh(stoneGeo,sel===i?selMat[col]:mat[col]);m.position.set(x,SH/2+k*SH+(sel===i?0.2:0),z);m.castShadow=m.receiveShadow=true;m.userData.i=i;G.add(m);if(k===s.length-1)tops[i]=m});
+    s.forEach((col,k)=>{const m=new THREE.Mesh(stoneGeo,sel===i?selMat[col]:mat[col]);m.position.set(x,SH/2+k*SH+(sel===i?0.2:0),z);m.castShadow=m.receiveShadow=true;m.userData.i=i;G.add(m);(cellM[i]||(cellM[i]=[])).push(m)});
     if(opts.hint&&sel==null&&movable.has(i))add(hintGeo,hintMat,i,0.006);
-    if(opts.labels&&s.length>=2){const sp=new THREE.Sprite(labelMat(s.length,s[s.length-1]));sp.position.set(x,s.length*SH+0.38,z);sp.scale.set(0.58,0.58,1);sp.renderOrder=10;L.add(sp)}
+    if(opts.labels&&s.length>=2){const sp=new THREE.Sprite(labelMat(s.length,s[s.length-1],bonus3(s)));sp.position.set(x,s.length*SH+0.38,z);sp.scale.set(0.58,0.58,1);sp.renderOrder=10;L.add(sp)}
   }
   for(const i of dests){const y=board[i].length*SH+0.02;add(discGeo,discMat,i,y);add(pillarGeo,glowMat,i,y+0.45)}
   if(last){add(lastGeo,lastMat,last.to,0.005);add(dotGeo,lastMat,last.from,0.006)}
@@ -238,8 +245,8 @@ function tagFor(c){
 function hud(){
   const sc={};
   for(const c of['B','W']){
-    let one=0,two=0,hi=0;for(const st of board){if(st.length>=2&&st[st.length-1]===c){st.length>=5?two++:one++;hi=Math.max(hi,st.length)}}
-    const p=one+two*2;sc[c]=p;const el=$('p'+c);el.textContent=p;
+    let one=0,two=0,bn=0,hi=0;for(const st of board){if(st.length>=2&&st[st.length-1]===c){st.length>=5?two++:one++;if(bonus3(st))bn++;hi=Math.max(hi,st.length)}}
+    const p=one+two*2+bn;sc[c]=p;$('b'+c).textContent='+'+bn+'점';const el=$('p'+c);el.textContent=p;
     if(p!==prevP[c]){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');prevP[c]=p}
     $('o'+c).textContent=one+'개';$('t'+c).textContent=two+'개';$('h'+c).textContent=hi?hi+'층':'-';
     $('m'+c).textContent=new Set(legal(board,c).map(m=>m.from)).size+'개';
@@ -272,11 +279,11 @@ function canControl(){
 }
 function doMove(m,auto,remote){
   history.push({b:board.map(s=>s.slice()),turn,last,moves,autoN});
-  board[m.to].push(board[m.from].pop());moves++;last=m;sel=null;started=true;if(auto)autoN++;
+  const k=mvDo(board,m);moves++;last=m;sel=null;started=true;if(auto)autoN++;
   seq.push(m.from*100+m.to);
   if(mode==='online'&&net&&!remote){net.mine.push(m.from*100+m.to);pushNet()}
   advance();
-  const mesh=tops[m.to];if(mesh){const [fx,fz]=wx(m.from);const to=mesh.position.clone();anim={mesh,fx,fz,to,t0:performance.now()};mesh.position.set(fx,SH/2,fz)}
+  const ms=(cellM[m.to]||[]).slice(-k);if(ms.length){const [fx,fz]=wx(m.from);anim={fx,fz,t0:performance.now(),items:ms.map((mesh,j)=>{const to=mesh.position.clone(),fy=SH/2+j*SH;mesh.position.set(fx,fy,fz);return{mesh,to,fy}})}}
 }
 function advance(){
   turn=OPP[turn];
@@ -318,25 +325,26 @@ function onCell(i){
   if(mv.some(m=>m.from===i)){sel=sel===i?null:i;rebuild();return}
   if(sel!=null){sel=null;rebuild();return}
   const s=board[i];
-  if(s.length>=2)toast('타워는 움직일 수 없어요');
-  else if(s.length===1&&s[0]!==turn)toast(`지금은 ${NAME[turn]} 차례예요`);
-  else if(s.length===1)toast('끝줄에 닿은 돌은 더 갈 곳이 없어요');
+  if(s.length>MOVEH)toast('3층부터는 성이 되어 움직일 수 없어요');
+  else if(!s.length)return;
+  else if(s[s.length-1]!==turn)toast(s.length===2?'상대가 주인인 탑이에요':`지금은 ${NAME[turn]} 차례예요`);
+  else toast('갈 수 있는 곳이 없어요');
 }
 
 // CPU: 보통은 상대 응수까지 2수 앞을 읽고, 쉬움은 1수만 보고 흔들림을 섞는다
-function mob(b,c){let n=0;for(let i=0;i<N*N;i++){const s=b[i];if(s.length===1&&s[0]===c){const r2=Math.floor(i/N)+DIR[c];if(r2>=0&&r2<N)n++}}return n}
+function mob(b,c){let n=0;for(let i=0;i<N*N;i++){const s=b[i],l=s.length;if(l&&l<=MOVEH&&s[l-1]===c){const r2=Math.floor(i/N)+DIR[c];if(r2>=0&&r2<N)n++}}return n}
 function evalPos(b,me){const o=OPP[me],a=score(b,me),z=score(b,o);return a.p-z.p+0.12*(mob(b,me)-mob(b,o))}
 function finalVal(b,me){const o=OPP[me],a=score(b,me),z=score(b,o);return (a.p-z.p)*10+(a.top-z.top)*0.5}
 function aiMove(b,me,level){
   const o=OPP[me],ms=legal(b,me);for(let i=ms.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ms[i],ms[j]]=[ms[j],ms[i]]}
   let best=null,bv=-1e9;
   for(const m of ms){
-    b[m.to].push(b[m.from].pop());
+    const k=mvDo(b,m);
     let v;const om=legal(b,o);
     if(!om.length)v=finalVal(b,me);
     else if(level==='easy')v=evalPos(b,me)+Math.random()*1.6;
-    else{v=1e9;for(const r of om){b[r.to].push(b[r.from].pop());const x=legal(b,me).length?evalPos(b,me):finalVal(b,me);b[r.from].push(b[r.to].pop());if(x<v)v=x;if(v<=bv)break}}
-    b[m.from].push(b[m.to].pop());
+    else{v=1e9;for(const r of om){const k2=mvDo(b,r);const x=legal(b,me).length?evalPos(b,me):finalVal(b,me);mvUn(b,r,k2);if(x<v)v=x;if(v<=bv)break}}
+    mvUn(b,m,k);
     if(v>bv){bv=v;best=m}
   }
   return best;
@@ -352,7 +360,7 @@ function loadScript(src){return new Promise((ok,no)=>{const s=document.createEle
 function mqttConnect(lib,url,opt){return new Promise((ok,no)=>{const c=lib.connect(url,opt);let done=false;const t=setTimeout(()=>{if(!done){done=true;c.end(true);no(new Error('timeout'))}},7000);c.once('connect',()=>{if(!done){done=true;clearTimeout(t);ok(c)}});c.once('error',e=>{if(!done){done=true;clearTimeout(t);c.end(true);no(e)}})})}
 async function mqttRoom(lib,code,brokers){
   const pid=Array.from(crypto.getRandomValues(new Uint32Array(3)),x=>x.toString(36)).join('');
-  const base='towering-proto/v1/'+code+'/p/',mine=base+pid;
+  const base='towering-proto/v2/'+code+'/p/',mine=base+pid;
   const opt={clientId:'tw_'+pid,keepalive:20,reconnectPeriod:2000,connectTimeout:6000,clean:true,will:{topic:mine,payload:'',retain:true,qos:1}};
   let c=null;for(const u of brokers){try{c=await mqttConnect(lib,u,opt);break}catch(e){}}
   if(!c)throw new Error('no broker');
@@ -379,7 +387,7 @@ async function mqttRoom(lib,code,brokers){
   };
 }
 async function joinRoom(code){
-  if(inClaude){const R=await getRoom();if(!R)throw new Error('artifact');return R.join('tw-'+code)}
+  if(inClaude){const R=await getRoom();if(!R)throw new Error('artifact');return R.join('tw2-'+code)}
   if(!window.mqtt)await loadScript('https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js');
   return mqttRoom(window.mqtt,code,BROKERS);
 }
@@ -431,7 +439,7 @@ function syncNet(){
 function applyCode(x,quiet){
   const m={from:Math.floor(x/100),to:x%100};
   if(!legal(board,turn).some(q=>q.from===m.from&&q.to===m.to))return false;
-  if(quiet){board[m.to].push(board[m.from].pop());moves++;last=m;seq.push(x);started=true;turn=OPP[turn];if(!legal(board,turn).length){over=true}return true}
+  if(quiet){mvDo(board,m);moves++;last=m;seq.push(x);started=true;turn=OPP[turn];if(!legal(board,turn).length){over=true}return true}
   doMove(m,false,true);return true;
 }
 async function setMode(m){
@@ -488,7 +496,7 @@ let prev=performance.now();
 function tick(now){
   const dt=Math.min(100,now-prev);prev=now;
   camAngle=reduce?camTarget:camAngle+(camTarget-camAngle)*Math.min(1,dt/1000*6);setCam(camAngle);
-  if(anim){const t=reduce?1:Math.min(1,(now-anim.t0)/340),e=t<.5?2*t*t:1-((-2*t+2)**2)/2;const p=anim.to;anim.mesh.position.set(anim.fx+(p.x-anim.fx)*e,SH/2+(p.y-SH/2)*e+Math.sin(Math.PI*t)*(0.7+p.y*0.4),anim.fz+(p.z-anim.fz)*e);if(t>=1){anim.mesh.position.copy(p);anim=null}}
+  if(anim){const t=reduce?1:Math.min(1,(now-anim.t0)/360),e=t<.5?2*t*t:1-((-2*t+2)**2)/2;for(const it of anim.items){const p=it.to;it.mesh.position.set(anim.fx+(p.x-anim.fx)*e,it.fy+(p.y-it.fy)*e+Math.sin(Math.PI*t)*(0.7+p.y*0.4),anim.fz+(p.z-anim.fz)*e);if(t>=1)it.mesh.position.copy(p)}if(t>=1)anim=null}
   if(started&&!over&&!paused)elapsed+=dt;
   let left=0;
   if(opts.limit&&!over){left=paused?pauseLeft:Math.max(0,deadline-now);$('bar').style.transform=`scaleX(${left/(opts.limit*1000)})`}
