@@ -49,6 +49,13 @@ dt{color:var(--mute)}dd{margin:0;text-align:right;font-weight:700;font-variant-n
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:2;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
 .toast.show{opacity:1}
+.rbtn{position:absolute;left:12px;top:12px;z-index:2;min-height:40px;font-size:15px;border-radius:999px;background:#000b;color:#fff;border-color:#fff4}
+.rules{position:absolute;left:12px;top:60px;z-index:2;width:min(340px,calc(100% - 24px));max-height:calc(100% - 72px);overflow:auto;background:#101116f0;color:#f1efe9;border:1px solid #fff3;border-radius:14px;padding:14px 16px}
+.rules[hidden]{display:none}
+.rules h3{margin:0 0 10px;font-size:16px}
+.rules dl{grid-template-columns:auto minmax(0,1fr);gap:7px 12px;font-size:14px;line-height:1.5}
+.rules dt{color:#f2b632;font-weight:700;white-space:nowrap}
+.rules dd{text-align:left;font-weight:400}
 .over{position:absolute;inset:0;display:grid;place-items:center;background:#000a;z-index:3}
 .over[hidden]{display:none}
 .card{background:var(--panel);color:var(--ink);border-radius:16px;padding:24px 28px;text-align:center;width:min(400px,90%)}
@@ -96,6 +103,20 @@ button:disabled,select:disabled{opacity:.45;cursor:not-allowed}
   <div class="play">
   <div class="stage" id="stage">
     <div class="toast" id="toast"></div>
+    <button class="rbtn" id="rulesBtn" aria-expanded="false" aria-controls="rules">규칙 보기</button>
+    <div class="rules" id="rules" hidden>
+      <h3>규칙 요약</h3>
+      <dl>
+        <dt>목표</dt><dd>끝났을 때 내 탑으로 얻은 점수가 더 높으면 승리</dd>
+        <dt>이동</dt><dd>낱돌이나 내 2층 탑을 앞 또는 앞 대각선으로 한 칸. 뒤와 옆은 불가</dd>
+        <dt>쌓기</dt><dd>돌이나 탑 위로 가면 그대로 쌓임. 한 칸에 10알까지</dd>
+        <dt>주인</dt><dd>탑은 꼭대기 돌 색의 것. 덮으면 빼앗음</dd>
+        <dt>성</dt><dd>3층부터는 움직일 수 없음. 덮는 것만 가능</dd>
+        <dt>종료</dt><dd>내 차례에 움직일 것이 없으면 즉시 끝. 패스 없음</dd>
+        <dt>점수</dt><dd>2~4층 탑 1점 · 5층 이상 탑 2점 · 맨 위 3알이 같은 색이면 +1점</dd>
+        <dt>시간</dt><dd>한 수 3분. 넘기면 자동으로 한 수가 두어짐</dd>
+      </dl>
+    </div>
     <div class="over" id="over" hidden><div class="card"><h2 id="res"></h2><p id="resd"></p><p id="ress" style="color:var(--mute);font-size:14px"></p><div class="row"><button class="pri" id="again">다시 하기</button><button id="look">판 보기</button></div></div></div>
   </div>
   <aside class="hud">
@@ -129,7 +150,7 @@ button:disabled,select:disabled{opacity:.45;cursor:not-allowed}
         <li>점수: 2~4층 탑 1점, 5층 이상 탑 2점, 맨 위 3알이 모두 내 색이면 +1점.</li>
       </ul>
       <p style="color:var(--mute);font-size:14px;margin:10px 0 0">대전 방식: 같은 화면 2인, CPU와 대전(쉬움·보통), 친구와 대전(방을 만든 사람에게 6자리 코드가 뜨고, 친구가 그 코드를 넣으면 입장)을 고를 수 있습니다. 친구와 대전은 방장이 흑(선공)이고, 세 번째로 들어온 사람은 관전합니다.</p>
-      <p style="color:var(--mute);font-size:14px;margin:10px 0 0">조작: 내 돌이나 2층 탑을 누르면 갈 수 있는 곳에 반투명한 파란 빛이 뜹니다. 파란 빛을 누르면 그쪽으로 이동합니다. 같은 곳을 다시 누르거나 Esc로 선택을 취소하고, Z로 되돌립니다.</p>
+      <p style="color:var(--mute);font-size:14px;margin:10px 0 0">조작: 내 돌이나 2층 탑을 누르면 갈 수 있는 곳에 반투명한 파란 빛이 뜹니다. 파란 빛을 누르면 그쪽으로 이동합니다. 같은 곳을 다시 누르거나 Esc로 선택을 취소하고, Z로 되돌립니다. 판 왼쪽 위의 규칙 버튼(또는 R)으로 규칙 요약을 열고 접습니다.</p>
     </section>
     <section>
       <h3>임시로 정한 부분<span class="tag">가안</span></h3>
@@ -167,6 +188,9 @@ function towerPts(s){return (s.length>=5?2:1)+(bonus3(s)?1:0)}
 function score(b,color){let p=0,t=0,top=0;for(const s of b){if(s.length>=2&&s[s.length-1]===color){t++;p+=towerPts(s);top=Math.max(top,s.length)}}return{p,t,top}}
 
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('show'),2400)}
+function setRules(o){$('rules').hidden=!o;$('rulesBtn').textContent=o?'규칙 접기':'규칙 보기';$('rulesBtn').setAttribute('aria-expanded',String(o));try{localStorage.setItem('tw-rules',o?'1':'0')}catch(e){}}
+$('rulesBtn').onclick=()=>setRules($('rules').hidden);
+{let o=false;try{o=localStorage.getItem('tw-rules')==='1'}catch(e){}setRules(o)}
 
 const stage=$('stage');
 if(!window.THREE){const p=document.createElement('p');p.className='err';p.textContent='3D 라이브러리를 불러오지 못했어요. 새로고침해 주세요.';stage.appendChild(p);$('meta').textContent='불러오기 실패'}
@@ -468,7 +492,7 @@ const cv=renderer.domElement;
 cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY}});
 cv.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<8)onCell(cellAt(e));down=null});
 cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||over)return;const i=cellAt(e);let ok=false;if(canControl()&&i!=null){const mv=legal(board,turn);ok=mv.some(m=>m.from===i)||(sel!=null&&mv.some(m=>m.from===sel&&m.to===i))}cv.style.cursor=ok?'pointer':'default'});
-document.addEventListener('keydown',e=>{if(/^(SELECT|INPUT)$/.test(e.target.tagName))return;if(e.key==='Escape'&&sel!=null){sel=null;rebuild()}else if(e.key==='z'||e.key==='Z')undo()});
+document.addEventListener('keydown',e=>{if(/^(SELECT|INPUT)$/.test(e.target.tagName))return;if(e.key==='Escape'&&sel!=null){sel=null;rebuild()}else if(e.key==='Escape'&&!$('rules').hidden)setRules(false);else if(e.key==='z'||e.key==='Z')undo();else if(e.key==='r'||e.key==='R')setRules($('rules').hidden)});
 $('undo').onclick=undo;
 $('new').onclick=newGame;$('again').onclick=newGame;$('look').onclick=()=>{$('over').hidden=true};
 $('rot').onclick=()=>{camTarget+=90};
