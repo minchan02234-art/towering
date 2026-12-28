@@ -114,7 +114,7 @@ button:disabled,select:disabled{opacity:.45;cursor:not-allowed}
         <dt>탑</dt><dd>3알부터는 탑. 움직일 수 없고 덮는 것만 가능</dd>
         <dt>주인</dt><dd>기사와 탑은 꼭대기 돌 색의 것. 덮으면 빼앗음</dd>
         <dt>종료</dt><dd>내 차례에 움직일 것이 없으면 즉시 끝. 패스 없음</dd>
-        <dt>점수</dt><dd>기사 1점 · 3~4알 탑 1점 · 5알 이상 탑 2점 · 맨 위 3알이 같은 색이면 +1점</dd>
+        <dt>점수</dt><dd>기사 1점 · 3~4알 탑 1점 · 5알 이상 탑 2점</dd>
         <dt>동점</dt><dd>판에서 가장 높은 탑을 더 많이 가진 쪽이 승리</dd>
         <dt>시간</dt><dd>한 수 3분. 넘기면 자동으로 한 수가 두어짐</dd>
       </dl>
@@ -123,9 +123,9 @@ button:disabled,select:disabled{opacity:.45;cursor:not-allowed}
   </div>
   <aside class="hud">
     <div class="mid"><div id="turn">흑 차례</div><div class="bar"><i id="bar"></i></div><div id="meta">불러오는 중</div></div>
-    <div class="side" id="sB"><div class="sh"><span class="chip b"></span><b>흑 <em id="nB"></em></b><strong id="pB">0</strong></div><dl><dt>기사 (2알, 1점)</dt><dd id="kB">0</dd><dt>탑 3~4알 (1점)</dt><dd id="oB">0</dd><dt>탑 5알 이상 (2점)</dt><dd id="tB">0</dd><dt>맨 위 3연속 보너스</dt><dd id="bB">+0점</dd><dt>가장 높은 탑</dt><dd id="hB">-</dd><dt>움직일 수 있는 돌·기사</dt><dd id="mB">0</dd></dl></div>
+    <div class="side" id="sB"><div class="sh"><span class="chip b"></span><b>흑 <em id="nB"></em></b><strong id="pB">0</strong></div><dl><dt>기사 (2알, 1점)</dt><dd id="kB">0</dd><dt>탑 3~4알 (1점)</dt><dd id="oB">0</dd><dt>탑 5알 이상 (2점)</dt><dd id="tB">0</dd><dt>가장 높은 탑</dt><dd id="hB">-</dd><dt>움직일 수 있는 돌·기사</dt><dd id="mB">0</dd></dl></div>
     <div class="vs"><div class="vsbar"><i id="vsB"></i><i id="vsW"></i></div><p id="lead">0 : 0 동점</p></div>
-    <div class="side" id="sW"><div class="sh"><span class="chip w"></span><b>백 <em id="nW"></em></b><strong id="pW">0</strong></div><dl><dt>기사 (2알, 1점)</dt><dd id="kW">0</dd><dt>탑 3~4알 (1점)</dt><dd id="oW">0</dd><dt>탑 5알 이상 (2점)</dt><dd id="tW">0</dd><dt>맨 위 3연속 보너스</dt><dd id="bW">+0점</dd><dt>가장 높은 탑</dt><dd id="hW">-</dd><dt>움직일 수 있는 돌·기사</dt><dd id="mW">0</dd></dl></div>
+    <div class="side" id="sW"><div class="sh"><span class="chip w"></span><b>백 <em id="nW"></em></b><strong id="pW">0</strong></div><dl><dt>기사 (2알, 1점)</dt><dd id="kW">0</dd><dt>탑 3~4알 (1점)</dt><dd id="oW">0</dd><dt>탑 5알 이상 (2점)</dt><dd id="tW">0</dd><dt>가장 높은 탑</dt><dd id="hW">-</dd><dt>움직일 수 있는 돌·기사</dt><dd id="mW">0</dd></dl></div>
   </aside>
 </div>
   <div class="ctl">
@@ -150,7 +150,7 @@ button:disabled,select:disabled{opacity:.45;cursor:not-allowed}
         <li>2알이 쌓이면 기사입니다. 꼭대기가 흰 돌이면 백기사, 검은 돌이면 흑기사이고, 주인이 통째로 옮길 수 있습니다.</li>
         <li>3알부터는 탑입니다. 탑은 움직일 수 없고, 위에 덮는 것만 10알까지 가능합니다. 덮으면 꼭대기 색의 주인이 탑을 차지합니다.</li>
         <li>패스는 없습니다. 내 차례에 움직일 것이 없으면 경기가 끝납니다.</li>
-        <li>점수: 기사 1점, 3~4알 탑 1점, 5알 이상 탑 2점, 맨 위 3알이 모두 내 색이면 +1점.</li>
+        <li>점수: 기사 1점, 3~4알 탑 1점, 5알 이상 탑 2점.</li>
         <li>점수가 같으면 판에서 가장 높은 탑을 더 많이 가진 쪽이 이깁니다. 가장 높은 탑이 7알이면 7알 탑의 수를 견줍니다.</li>
       </ul>
       <p style="color:var(--mute);font-size:14px;margin:10px 0 0">대전 방식: 같은 화면 2인, CPU와 대전(쉬움·보통), 친구와 대전(방을 만든 사람에게 6자리 코드가 뜨고, 친구가 그 코드를 넣으면 입장)을 고를 수 있습니다. 친구와 대전은 방장이 흑(선공)이고, 세 번째로 들어온 사람은 관전합니다.</p>
@@ -187,8 +187,7 @@ const MAXH=10,MOVEH=2;
 function legal(b,color){const out=[];for(let i=0;i<N*N;i++){const s=b[i],n=s.length;if(!n||n>MOVEH||s[n-1]!==color)continue;const [r,c]=rc(i),r2=r+DIR[color];if(r2<0||r2>=N)continue;for(let dc=-1;dc<=1;dc++){const c2=c+dc;if(c2<0||c2>=N)continue;const t=r2*N+c2;if(b[t].length+n<=MAXH)out.push({from:i,to:t})}}return out}
 function mvDo(b,m){const s=b[m.from],d=b[m.to],k=s.length;for(let j=0;j<k;j++)d.push(s[j]);s.length=0;return k}
 function mvUn(b,m,k){const d=b[m.to];b[m.from]=d.splice(d.length-k,k)}
-function bonus3(s){const n=s.length;return n>=3&&s[n-2]===s[n-1]&&s[n-3]===s[n-1]}
-function towerPts(s){return (s.length>=5?2:1)+(bonus3(s)?1:0)}
+function towerPts(s){return s.length>=5?2:1}
 // top = 내 탑(3알 이상) 중 가장 높은 높이, topN = 그 높이의 탑 수 (동점 판정용)
 function score(b,color){let p=0,t=0,top=0,topN=0;for(const s of b){const n=s.length;if(n>=2&&s[n-1]===color){t++;p+=towerPts(s);if(n>=3){if(n>top){top=n;topN=1}else if(n===top)topN++}}}return{p,t,top,topN}}
 // 동점일 때: 판에서 가장 높은 탑을 더 많이 가진 쪽. 양수면 a, 음수면 z, 0이면 무승부
@@ -244,7 +243,7 @@ const glowMat=new THREE.MeshBasicMaterial({color:0x2f7dff,map:glowTex,transparen
 const hintMat=new THREE.MeshBasicMaterial({color:0xffe2a8,transparent:true,opacity:.75,depthWrite:false});
 const lastMat=new THREE.MeshBasicMaterial({color:0xf2b632,transparent:true,opacity:.9,depthWrite:false});
 const labelCache={};
-function labelMat(h,o,bn){const k=h+o+(bn?'+':'');if(labelCache[k])return labelCache[k];const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.beginPath();x.arc(64,64,50,0,Math.PI*2);x.fillStyle=o==='B'?'#18191d':'#f6f3ea';x.fill();x.lineWidth=h>=5?13:6;x.strokeStyle=h>=5?'#f2b632':'#e0472b';x.stroke();x.fillStyle=o==='B'?'#fff':'#18191d';x.font='bold 62px "Noto Sans KR",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(h),64,68);if(bn){x.beginPath();x.arc(100,28,26,0,Math.PI*2);x.fillStyle='#f2b632';x.fill();x.fillStyle='#18191d';x.font='bold 30px sans-serif';x.fillText('+1',100,30)}const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return labelCache[k]=new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true})}
+function labelMat(h,o){const k=h+o;if(labelCache[k])return labelCache[k];const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.beginPath();x.arc(64,64,50,0,Math.PI*2);x.fillStyle=o==='B'?'#18191d':'#f6f3ea';x.fill();x.lineWidth=h>=5?13:6;x.strokeStyle=h>=5?'#f2b632':'#e0472b';x.stroke();x.fillStyle=o==='B'?'#fff':'#18191d';x.font='bold 62px "Noto Sans KR",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(h),64,68);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return labelCache[k]=new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true})}
 
 const G=new THREE.Group(),L=new THREE.Group();scene.add(G,L);
 // 이펙트: 기사가 될 때와 탑이 될 때(또는 탑을 빼앗을 때) 주인 색의 실루엣이 잠깐 떠올랐다 사라진다
@@ -300,7 +299,7 @@ function rebuild(){
     const s=board[i],[x,z]=wx(i);
     s.forEach((col,k)=>{const m=new THREE.Mesh(stoneGeo,sel===i?selMat[col]:mat[col]);m.position.set(x,SH/2+k*SH+(sel===i?0.2:0),z);m.castShadow=m.receiveShadow=true;m.userData.i=i;G.add(m);(cellM[i]||(cellM[i]=[])).push(m)});
     if(opts.hint&&sel==null&&movable.has(i))add(hintGeo,hintMat,i,0.006);
-    if(opts.labels&&s.length>=2){const sp=new THREE.Sprite(labelMat(s.length,s[s.length-1],bonus3(s)));sp.position.set(x,s.length*SH+0.38,z);sp.scale.set(0.58,0.58,1);sp.renderOrder=10;L.add(sp)}
+    if(opts.labels&&s.length>=2){const sp=new THREE.Sprite(labelMat(s.length,s[s.length-1]));sp.position.set(x,s.length*SH+0.38,z);sp.scale.set(0.58,0.58,1);sp.renderOrder=10;L.add(sp)}
   }
   for(const i of dests){const y=board[i].length*SH+0.02;add(discGeo,discMat,i,y);add(pillarGeo,glowMat,i,y+0.45)}
   if(last){add(lastGeo,lastMat,last.to,0.005);add(dotGeo,lastMat,last.from,0.006)}
@@ -317,8 +316,8 @@ function tagFor(c){
 function hud(){
   const sc={};
   for(const c of['B','W']){
-    let kn=0,one=0,two=0,bn=0,hi=0,hiN=0;for(const st of board){if(st.length>=2&&st[st.length-1]===c){st.length>=5?two++:st.length>=3?one++:kn++;if(bonus3(st))bn++;if(st.length>hi){hi=st.length;hiN=1}else if(st.length===hi)hiN++}}
-    const p=kn+one+two*2+bn;sc[c]=p;$('k'+c).textContent=kn+'개';$('b'+c).textContent='+'+bn+'점';const el=$('p'+c);el.textContent=p;
+    let kn=0,one=0,two=0,hi=0,hiN=0;for(const st of board){if(st.length>=2&&st[st.length-1]===c){st.length>=5?two++:st.length>=3?one++:kn++;if(st.length>hi){hi=st.length;hiN=1}else if(st.length===hi)hiN++}}
+    const p=kn+one+two*2;sc[c]=p;$('k'+c).textContent=kn+'개';const el=$('p'+c);el.textContent=p;
     if(p!==prevP[c]){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');prevP[c]=p}
     $('o'+c).textContent=one+'개';$('t'+c).textContent=two+'개';$('h'+c).textContent=hi>=3?`${hi}알 ${hiN}개`:'-';
     $('m'+c).textContent=new Set(legal(board,c).map(m=>m.from)).size+'개';
