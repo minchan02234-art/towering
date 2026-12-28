@@ -115,6 +115,7 @@ button:disabled,select:disabled{opacity:.45;cursor:not-allowed}
         <dt>주인</dt><dd>기사와 탑은 꼭대기 돌 색의 것. 덮으면 빼앗음</dd>
         <dt>종료</dt><dd>내 차례에 움직일 것이 없으면 즉시 끝. 패스 없음</dd>
         <dt>점수</dt><dd>기사 1점 · 3~4알 탑 1점 · 5알 이상 탑 2점 · 맨 위 3알이 같은 색이면 +1점</dd>
+        <dt>동점</dt><dd>판에서 가장 높은 탑을 더 많이 가진 쪽이 승리</dd>
         <dt>시간</dt><dd>한 수 3분. 넘기면 자동으로 한 수가 두어짐</dd>
       </dl>
     </div>
@@ -149,6 +150,7 @@ button:disabled,select:disabled{opacity:.45;cursor:not-allowed}
         <li>3알부터는 탑입니다. 탑은 움직일 수 없고, 위에 덮는 것만 10알까지 가능합니다. 덮으면 꼭대기 색의 주인이 탑을 차지합니다.</li>
         <li>패스는 없습니다. 내 차례에 움직일 것이 없으면 경기가 끝납니다.</li>
         <li>점수: 기사 1점, 3~4알 탑 1점, 5알 이상 탑 2점, 맨 위 3알이 모두 내 색이면 +1점.</li>
+        <li>점수가 같으면 판에서 가장 높은 탑을 더 많이 가진 쪽이 이깁니다. 가장 높은 탑이 7알이면 7알 탑의 수를 견줍니다.</li>
       </ul>
       <p style="color:var(--mute);font-size:14px;margin:10px 0 0">대전 방식: 같은 화면 2인, CPU와 대전(쉬움·보통), 친구와 대전(방을 만든 사람에게 6자리 코드가 뜨고, 친구가 그 코드를 넣으면 입장)을 고를 수 있습니다. 친구와 대전은 방장이 흑(선공)이고, 세 번째로 들어온 사람은 관전합니다.</p>
       <p style="color:var(--mute);font-size:14px;margin:10px 0 0">조작: 내 돌이나 기사를 누르면 갈 수 있는 곳에 반투명한 파란 빛이 뜹니다. 파란 빛을 누르면 그쪽으로 이동합니다. 같은 곳을 다시 누르거나 Esc로 선택을 취소하고, Z로 되돌립니다. 판 왼쪽 위의 규칙 버튼(또는 R)으로 규칙 요약을 열고 접습니다.</p>
@@ -158,7 +160,7 @@ button:disabled,select:disabled{opacity:.45;cursor:not-allowed}
       <ul>
         <li>한 수 제한 3분, 넘기면 둘 수 있는 수 중 하나를 무작위로 둡니다.</li>
         <li>차례를 넘기는 일은 없습니다. 차례가 된 쪽에 움직일 것이 없으면 그 즉시 경기가 끝납니다.</li>
-        <li>동점이면 가장 높이 쌓은 쪽이 이기고, 그것도 같으면 무승부입니다.</li>
+        <li>동점이고 가장 높은 탑의 수까지 같으면 무승부입니다.</li>
         <li>선공은 흑입니다. 돌은 바둑처럼 선이 만나는 점 위에 놓입니다.</li>
         <li>되돌리기·일시정지·시점 돌리기는 테스트용 기능이고, 친구와 대전에서는 되돌리기와 일시정지가 꺼집니다.</li>
       </ul>
@@ -186,7 +188,10 @@ function mvDo(b,m){const s=b[m.from],d=b[m.to],k=s.length;for(let j=0;j<k;j++)d.
 function mvUn(b,m,k){const d=b[m.to];b[m.from]=d.splice(d.length-k,k)}
 function bonus3(s){const n=s.length;return n>=3&&s[n-2]===s[n-1]&&s[n-3]===s[n-1]}
 function towerPts(s){return (s.length>=5?2:1)+(bonus3(s)?1:0)}
-function score(b,color){let p=0,t=0,top=0;for(const s of b){if(s.length>=2&&s[s.length-1]===color){t++;p+=towerPts(s);top=Math.max(top,s.length)}}return{p,t,top}}
+// top = 내 탑(3알 이상) 중 가장 높은 높이, topN = 그 높이의 탑 수 (동점 판정용)
+function score(b,color){let p=0,t=0,top=0,topN=0;for(const s of b){const n=s.length;if(n>=2&&s[n-1]===color){t++;p+=towerPts(s);if(n>=3){if(n>top){top=n;topN=1}else if(n===top)topN++}}}return{p,t,top,topN}}
+// 동점일 때: 판에서 가장 높은 탑을 더 많이 가진 쪽. 양수면 a, 음수면 z, 0이면 무승부
+function tieBreak(a,z){return Math.sign((a.top-z.top)||(a.topN-z.topN))}
 
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('show'),2400)}
 function setRules(o){$('rules').hidden=!o;$('rulesBtn').textContent=o?'규칙 접기':'규칙 보기';$('rulesBtn').setAttribute('aria-expanded',String(o));try{localStorage.setItem('tw-rules',o?'1':'0')}catch(e){}}
@@ -295,10 +300,10 @@ function tagFor(c){
 function hud(){
   const sc={};
   for(const c of['B','W']){
-    let kn=0,one=0,two=0,bn=0,hi=0;for(const st of board){if(st.length>=2&&st[st.length-1]===c){st.length>=5?two++:st.length>=3?one++:kn++;if(bonus3(st))bn++;hi=Math.max(hi,st.length)}}
+    let kn=0,one=0,two=0,bn=0,hi=0,hiN=0;for(const st of board){if(st.length>=2&&st[st.length-1]===c){st.length>=5?two++:st.length>=3?one++:kn++;if(bonus3(st))bn++;if(st.length>hi){hi=st.length;hiN=1}else if(st.length===hi)hiN++}}
     const p=kn+one+two*2+bn;sc[c]=p;$('k'+c).textContent=kn+'개';$('b'+c).textContent='+'+bn+'점';const el=$('p'+c);el.textContent=p;
     if(p!==prevP[c]){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');prevP[c]=p}
-    $('o'+c).textContent=one+'개';$('t'+c).textContent=two+'개';$('h'+c).textContent=hi>=3?hi+'알':'-';
+    $('o'+c).textContent=one+'개';$('t'+c).textContent=two+'개';$('h'+c).textContent=hi>=3?`${hi}알 ${hiN}개`:'-';
     $('m'+c).textContent=new Set(legal(board,c).map(m=>m.from)).size+'개';
     $('s'+c).classList.toggle('on',!over&&turn===c);$('n'+c).textContent=tagFor(c);
   }
@@ -345,11 +350,12 @@ function advance(){
 function end(){
   over=true;sel=null;deadline=0;cpuAt=0;
   const b=score(board,'B'),w=score(board,'W');
-  const win=b.p>w.p?'B':w.p>b.p?'W':b.top>w.top?'B':w.top>b.top?'W':null;
+  const tb=tieBreak(b,w),win=b.p>w.p?'B':w.p>b.p?'W':tb>0?'B':tb<0?'W':null;
   let title=win?`${NAME[win]} 승리`:'무승부';const me=myColor();
   if(win&&me)title+=win===me?' · 이겼어요!':' · 졌어요';
   $('res').textContent=title;
-  $('resd').textContent=`흑 ${b.p}점 : 백 ${w.p}점`+(b.p===w.p&&win?' (동점, 가장 높이 쌓은 쪽 승)':'');
+  {const H=Math.max(b.top,w.top),nb=b.top===H?b.topN:0,nw=w.top===H?w.topN:0;
+  $('resd').textContent=`흑 ${b.p}점 : 백 ${w.p}점`+(b.p!==w.p?'':H?` (동점, 가장 높은 ${H}알 탑 흑 ${nb}개 : 백 ${nw}개)`:' (동점, 탑 없음)')}
   $('ress').textContent=`총 ${moves}수 · 경기 시간 ${fmt(elapsed)} · 시간 초과 자동 수 ${autoN}회`;
   $('again').hidden=mode==='online'&&net&&net.role==='spec';
   setTimeout(()=>{if(over)$('over').hidden=false},500);
@@ -386,7 +392,7 @@ function onCell(i){
 // CPU: 보통은 상대 응수까지 2수 앞을 읽고, 쉬움은 1수만 보고 흔들림을 섞는다
 function mob(b,c){let n=0;for(let i=0;i<N*N;i++){const s=b[i],l=s.length;if(l&&l<=MOVEH&&s[l-1]===c){const r2=Math.floor(i/N)+DIR[c];if(r2>=0&&r2<N)n++}}return n}
 function evalPos(b,me){const o=OPP[me],a=score(b,me),z=score(b,o);return a.p-z.p+0.12*(mob(b,me)-mob(b,o))}
-function finalVal(b,me){const o=OPP[me],a=score(b,me),z=score(b,o);return (a.p-z.p)*10+(a.top-z.top)*0.5}
+function finalVal(b,me){const o=OPP[me],a=score(b,me),z=score(b,o);return (a.p-z.p)*10+tieBreak(a,z)*0.5}
 function aiMove(b,me,level){
   const o=OPP[me],ms=legal(b,me);for(let i=ms.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ms[i],ms[j]]=[ms[j],ms[i]]}
   let best=null,bv=-1e9;
