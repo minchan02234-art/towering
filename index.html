@@ -138,6 +138,7 @@ button:disabled,select:disabled{opacity:.45;cursor:not-allowed}
     <label><input type="checkbox" id="hint" checked> 움직일 수 있는 돌·기사 표시</label>
     <label><input type="checkbox" id="labels" checked> 쌓인 높이 표시</label>
     <label><input type="checkbox" id="flip"> 차례마다 판 돌리기</label>
+    <label><input type="checkbox" id="snd" checked> 소리</label>
   </div>
   <div class="info">
     <section>
@@ -153,7 +154,7 @@ button:disabled,select:disabled{opacity:.45;cursor:not-allowed}
         <li>점수가 같으면 판에서 가장 높은 탑을 더 많이 가진 쪽이 이깁니다. 가장 높은 탑이 7알이면 7알 탑의 수를 견줍니다.</li>
       </ul>
       <p style="color:var(--mute);font-size:14px;margin:10px 0 0">대전 방식: 같은 화면 2인, CPU와 대전(쉬움·보통), 친구와 대전(방을 만든 사람에게 6자리 코드가 뜨고, 친구가 그 코드를 넣으면 입장)을 고를 수 있습니다. 친구와 대전은 방장이 흑(선공)이고, 세 번째로 들어온 사람은 관전합니다.</p>
-      <p style="color:var(--mute);font-size:14px;margin:10px 0 0">조작: 내 돌이나 기사를 누르면 갈 수 있는 곳에 반투명한 파란 빛이 뜹니다. 파란 빛을 누르면 그쪽으로 이동합니다. 같은 곳을 다시 누르거나 Esc로 선택을 취소하고, Z로 되돌립니다. 판 왼쪽 위의 규칙 버튼(또는 R)으로 규칙 요약을 열고 접습니다.</p>
+      <p style="color:var(--mute);font-size:14px;margin:10px 0 0">조작: 내 돌이나 기사를 누르면 갈 수 있는 곳에 반투명한 파란 빛이 뜹니다. 파란 빛을 누르면 그쪽으로 이동합니다. 같은 곳을 다시 누르거나 Esc로 선택을 취소하고, Z로 되돌립니다. 판 왼쪽 위의 규칙 버튼(또는 R)으로 규칙 요약을 열고 접습니다. 돌을 놓을 때 소리가 나고, 높은 탑을 덮을수록 크고 무겁게 울립니다. 기사가 될 때는 말발굽 소리가 납니다. 소리는 조작 줄의 '소리'로 끕니다.</p>
     </section>
     <section>
       <h3>임시로 정한 부분<span class="tag">가안</span></h3>
@@ -174,7 +175,7 @@ button:disabled,select:disabled{opacity:.45;cursor:not-allowed}
 const N=10,HALF=5,SH=0.368;
 const $=id=>document.getElementById(id);
 const NAME={B:'흑',W:'백'},DIR={B:1,W:-1},OPP={B:'W',W:'B'};
-const opts={limit:180,hint:true,labels:true,flip:false};
+const opts={limit:180,hint:true,labels:true,flip:false,sound:true};
 let board,turn,history,moves,over,sel=null,last=null,deadline=0,paused=false,pauseLeft=0,firstPlayer='B',elapsed=0,started=false,autoN=0,anim=null;
 let camAngle=0,camTarget=0;
 
@@ -265,6 +266,22 @@ function fxTex(kind,col){
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return fxTexCache[key]=t;
 }
 const FX=new THREE.Group();scene.add(FX);let fxs=[];
+// 소리: 외부 음원 없이 Web Audio로 합성한다. 브라우저는 첫 조작 전에는 소리를 막으므로 첫 클릭이나 키 입력에서 켠다
+let AC=null,sndOut=null,noiseBuf=null;
+function sndBus(ctx){const g=ctx.createGain(),c=ctx.createDynamicsCompressor();g.gain.value=1.8;c.threshold.value=-8;c.ratio.value=6;g.connect(c);c.connect(ctx.destination);return g}
+function noiseOf(ctx){const b=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.6),ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+function unlockSound(){if(!opts.sound)return;try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C();sndOut=sndBus(AC);noiseBuf=noiseOf(AC)}if(AC.state==='suspended')AC.resume()}catch(e){}}
+function sNoise(ctx,out,nb,t,f,q,peak,dec){const s=ctx.createBufferSource();s.buffer=nb;const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;const g=ctx.createGain();g.gain.setValueAtTime(peak,t);g.gain.exponentialRampToValueAtTime(.0008,t+dec);s.connect(bp);bp.connect(g);g.connect(out);s.start(t,Math.random()*.3);s.stop(t+dec+.02)}
+function sTone(ctx,out,t,f0,f1,peak,dec){const o=ctx.createOscillator();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+Math.min(dec,.05));const g=ctx.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+.003);g.gain.exponentialRampToValueAtTime(.0008,t+dec);o.connect(g);g.connect(out);o.start(t);o.stop(t+dec+.02)}
+// 돌 놓는 소리. under = 덮인 돌 수(0~9). 높은 탑을 덮을수록 크고 낮고 길게 울린다
+function sfxStone(ctx,out,nb,t,under){const k=Math.min(1,under/8);
+  sNoise(ctx,out,nb,t,3000-1700*k,1.4,.6+.3*k,.03+.05*k);
+  sTone(ctx,out,t,(230-120*k)*1.7,230-120*k,.4+.45*k,.07+.3*k);
+  if(under>=3)sTone(ctx,out,t,95-30*k,62-18*k,.55*k,.25+.35*k)}
+// 다그닥: 말발굽 세 박을 두 번, 두 번째는 멀어지듯 작게
+function sfxGallop(ctx,out,nb,t){for(const [dt,p,v] of [[0,1,.5],[.1,.82,.42],[.21,1.22,.62],[.43,1,.34],[.53,.82,.28],[.64,1.22,.42]]){sNoise(ctx,out,nb,t+dt,1150*p,5,v,.045);sTone(ctx,out,t+dt,560*p,300*p,v*.55,.055)}}
+function playMove(under,knight,delay){if(!opts.sound||!AC||AC.state!=='running')return;const t=AC.currentTime+delay;sfxStone(AC,sndOut,noiseBuf,t,under);if(knight)sfxGallop(AC,sndOut,noiseBuf,t+.12)}
+addEventListener('pointerdown',unlockSound,true);addEventListener('keydown',unlockSound,true);
 function spawnFx(kind,col,cell,h,delay){const [x,z]=wx(cell);const m=new THREE.SpriteMaterial({map:fxTex(kind,col),transparent:true,depthTest:false,opacity:0});const sp=new THREE.Sprite(m);sp.renderOrder=20;sp.visible=false;FX.add(sp);fxs.push({sp,m,x,z,y:h*SH+1.05,t0:performance.now()+delay,dur:1500})}
 function clearFx(){for(const f of fxs){FX.remove(f.sp);f.m.dispose()}fxs=[]}
 function stepFx(now){for(let i=fxs.length-1;i>=0;i--){const f=fxs[i],t=(now-f.t0)/f.dur;if(t<0)continue;if(t>=1){FX.remove(f.sp);f.m.dispose();fxs.splice(i,1);continue}
@@ -336,7 +353,7 @@ function doMove(m,auto,remote){
   history.push({b:board.map(s=>s.slice()),turn,last,moves,autoN});
   const dl=board[m.to].length,prevTop=dl?board[m.to][dl-1]:null,mover=turn;
   const k=mvDo(board,m);moves++;last=m;sel=null;started=true;if(auto)autoN++;
-  {const n=board[m.to].length,kind=n===2&&dl===1?'KNIGHT':n>=3&&(dl<3||prevTop!==mover)?'CASTLE':null;if(kind)spawnFx(kind,mover,m.to,n,reduce?0:360)}
+  {const n=board[m.to].length,kind=n===2&&dl===1?'KNIGHT':n>=3&&(dl<3||prevTop!==mover)?'CASTLE':null;if(kind)spawnFx(kind,mover,m.to,n,reduce?0:360);playMove(dl,kind==='KNIGHT',reduce?0:.36)}
   seq.push(m.from*100+m.to);
   if(mode==='online'&&net&&!remote){net.mine.push(m.from*100+m.to);pushNet()}
   advance();
@@ -534,6 +551,8 @@ $('pause').onclick=()=>{if(over||mode==='online')return;const now=performance.no
 $('limit').onchange=e=>{opts.limit=+e.target.value;resetClock();toast(opts.limit?`한 수 제한 ${opts.limit>=60?opts.limit/60+'분':opts.limit+'초'}`:'한 수 제한 없음')};
 $('first').onchange=e=>{firstPlayer=e.target.value;toast('새 게임부터 적용돼요')};
 $('hint').onchange=e=>{opts.hint=e.target.checked;rebuild()};
+{try{opts.sound=localStorage.getItem('tw-snd')!=='0'}catch(e){}$('snd').checked=opts.sound}
+$('snd').onchange=e=>{opts.sound=e.target.checked;try{localStorage.setItem('tw-snd',opts.sound?'1':'0')}catch(x){}if(opts.sound)unlockSound()};
 $('labels').onchange=e=>{opts.labels=e.target.checked;rebuild()};
 $('flip').onchange=e=>{opts.flip=e.target.checked;camForTurn()};
 for(const b of document.querySelectorAll('.modes button'))b.onclick=()=>setMode(b.dataset.m);
